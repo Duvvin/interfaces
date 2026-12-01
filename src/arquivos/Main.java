@@ -42,5 +42,6 @@ public class Main {
 		System.out.println("Imposto: " + cr.getInvoice().getTax());
 		System.out.println("Pagamento Total: " + cr.getInvoice().getTotalPayment());
 		
+		sc.close();
 	}
 }
