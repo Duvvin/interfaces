@@ -9,15 +9,17 @@ import model.entities.CarRental;
 import model.entities.Vehicle;
 import model.services.BrazilTaxService;
 import model.services.RentalService;
+import model.services.TaxService;
+import model.services.UsaTaxService;
 
 public class Main {
 
 	public static void main(String[] args) {
 		
 		Locale.setDefault(Locale.US);
-		Scanner sc = new Scanner(System.in);
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 		
+		try (Scanner sc = new Scanner(System.in)) {
 		System.out.println("Entre com os dados do aluguel: ");
 		System.out.println("Modelo do carro: ");
 		String carModel = sc.nextLine();
@@ -32,8 +34,19 @@ public class Main {
 		double pricePerHour = sc.nextDouble();
 		System.out.println("Entre com o preço por dia: ");
 		double pricePerDay = sc.nextDouble();
+		sc.nextLine();
+		System.out.println("País de Origem: (BR) ou (US)");
+		String country = sc.nextLine();
 		
-		RentalService rentalService = new RentalService(pricePerHour, pricePerDay, new BrazilTaxService());
+		TaxService taxService = switch(country) {
+		case "BR" -> new BrazilTaxService();
+		case "US" -> new UsaTaxService();
+		default -> throw new IllegalArgumentException(
+				"País sem regra de Imposto: " + country
+			);
+		};
+		
+		RentalService rentalService = new RentalService(pricePerHour, pricePerDay, taxService);
 		
 		rentalService.processInvoice(cr);
 		
@@ -41,7 +54,10 @@ public class Main {
 		System.out.println("Pagamento basico: " + cr.getInvoice().getBasicPayment());
 		System.out.println("Imposto: " + cr.getInvoice().getTax());
 		System.out.println("Pagamento Total: " + cr.getInvoice().getTotalPayment());
+		} catch (Error e) {
+			System.out.println("Deu gambá na galinha");
+	}
 		
-		sc.close();
+		
 	}
 }
